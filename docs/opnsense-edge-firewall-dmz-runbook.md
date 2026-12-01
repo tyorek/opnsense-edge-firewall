@@ -146,7 +146,7 @@ VLAN 99 is locked down: add a temporary RB5009 rule letting 192.168.99.9 out on 
 - Temporary RB5009 rules for this phase: `fw-edge-temp:` x4 (DNS udp/tcp to dns-auth, 80/443 and 123 out)
   plus permanent `fw-edge: admin GUI/SSH in`, all above "forward: isolate vlans". Remove the temp ones after
   cutover.
-- Config backup: `MikroTik & Service Configs/config-OPNsense.internal-20261101054607.xml`.
+- Config backup: `pve:/root/opnsense-backups/config-OPNsense.internal-20261101054607.xml`.
 
 **Gate:** GUI reachable from the admin workstation; updates done; offloads off.
 
@@ -551,7 +551,7 @@ Verified GET 401 / POST 401. The mount name `complaint` is cosmetic; rename in t
   port (VM 109 net1 via Proxmox netstat, OPNsense 38M cap line; repointed from ether1), **Public handoff** =
   RB5009 vlan100-public-handoff, **DMZ uplink** = RB5009 ether1 (trunk carrying VLAN 10 + 100). Reading them:
   ether1 ~= handoff + DMZ<->internal traffic; WAN ~= handoff + DMZ<->internet traffic. Patches:
-  `Scripts - Monitoring & Audit/lab-graphs-handoff-patch.py` then `lab-graphs-three-links-patch.py`.
+  `Archive/homepage-box-pre-repo/Scripts - Monitoring & Audit/lab-graphs-handoff-patch.py` then `lab-graphs-three-links-patch.py`.
 
 - 2026-11-03 ~03:55 Technitium AAAA cleanup after the prefix change (user request). Current GUA subnets: VLAN 5 =
   2001:db8:4a00:1f84::/64, VLAN 15 = :1f85::/64, DMZ = :1f01::/64; hosts keep the interface ID of their (unchanged)
@@ -676,7 +676,7 @@ Verified GET 401 / POST 401. The mount name `complaint` is cosmetic; rename in t
   profile set (wiped NAS-Port-Type, SSID, EAP config, VLAN attrs). Restored from export in ~20 s; the change was then
   made by editing NTGROUPS("...-513") -> NTGROUPS("...-513;...-515") in the export XML and `netsh nps import`.
   Backup: DC01 C:\Windows\Temp\nps-pre-machineauth.xml (contains RADIUS shared secrets in clear -- delete or move
-  once confirmed). Rollback: `netsh nps import filename=<that file>`.
+  once confirmed). Deleted 2026-11-29 after confirming the -515 condition is still in the live policy. Rollback: `netsh nps import filename=<that file>`.
   Follow-up ~06:50: Windows "use my Windows account" still fails; parked by user (typed AD login works, keep using it).
   Findings: Credential Guard NOT running (SecurityServicesRunning=0). Laptop's original WiFi-Guest profile had
   authMode=machineOrUser, UseWinLogonCredentials=false, ServerNames empty, TrustedRootCA = DC01's RADIUS LEAF cert
@@ -805,3 +805,10 @@ Verified GET 401 / POST 401. The mount name `complaint` is cosmetic; rename in t
   cap zfs_arc_max if ARC is the pressure source.
   ~22:39 the admin ran `swapoff -a && swapon -a` on pve. Verified: CT 100 swap 0.00 GB, RAM 5.72/8 GB; host swap
   0.06/8 GB, host RAM 43.2/62 GB.
+- 2026-11-29 ~08:05 NPM admin UI no longer published (the admin). After the 06:00Z wazuh-triage report showed attempts
+  against the reverse proxy on pibox and another React2Shell (CVE-2025-55182) probe, the admin deleted the NPM proxy
+  host `proxy.example.com` (-> the NPM admin UI on :81, listed in the Phase 0 record F10). The admin checked it
+  afterwards: the name gives no response. No fw-edge rule was added; the WAN 80/443 port forward to NPM and every
+  other published name are unchanged. The other admin UIs in F10 (Wazuh, Technitium, sup, OMV) stay published with
+  no NPM access lists, per the 2026-11-01 decision.
+
