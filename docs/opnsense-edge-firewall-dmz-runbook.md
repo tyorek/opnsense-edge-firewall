@@ -782,6 +782,8 @@ Verified GET 401 / POST 401. The mount name `complaint` is cosmetic; rename in t
   2001:db8:4a00:1f01::/64), placed after the dmz-dns-hairpin rules and before the WAN download marks. Verified order
   in print stats; v4 accepts matched 173 packets each within seconds; v6 at 0 (internal v6 -> DMZ is DNS-only by
   design). LAN<->DMZ traffic no longer enters cake-download/cake-upload. ADD TO THE PREFIX-CHANGE LIST: qos-dmz6 GUA.
+- 2026-12-08 anomaly-engine 0016. ADD TO THE PREFIX-CHANGE LIST: the three resolver GUAs in anomaly-engine
+  config.json `dns_upstream.resolvers` (agent box repo).
 - 2026-11-08 ~22:00 Cockpit "Software updates" failed with "Cannot refresh cache whilst offline" on primenodetls and
   the Unbound nodes. Cause: Ubuntu 26.04 LXCs run eth0 under systemd-networkd (PVE-written
   /etc/systemd/network/eth0.network + netplan 10-lxc.yaml); NetworkManager only sees it "connected (externally)" and
