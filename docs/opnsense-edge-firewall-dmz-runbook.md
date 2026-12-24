@@ -410,7 +410,7 @@ Suricata only sees plaintext (port 80 and Cloudflare-to-origin HTTP), so the HTT
 `/data/nginx/custom/server_proxy.conf` = `if ($http_next_action) { return 444; }`, included in all 12 proxy hosts;
 tested `Next-Action` POST -> 000 (dropped), plain GET -> 401 (Access List, normal).
 Apex loop, fixed 2026-11-07 16:34Z: NPM proxy host 17 (`example.com`) still forwarded to 10.20.0.2:80 (NPM
-itself) after Zammad and its `/complaint` form were removed, so every request re-entered host 17 until "400 Request
+itself) after the ticket system and its `/complaint` form were removed, so every request re-entered host 17 until "400 Request
 Header Or Cookie Too Large" (one request at 09:29Z = 583 log lines). Advanced config now answers locally and proxies
 nothing: `location / { return 401; }`, `error_page 401 /401.html;`, `location = /401.html { root /srv/complaint;
 internal; }` (dead `/complaint` block removed). Page: `401.html` in the bind mount
